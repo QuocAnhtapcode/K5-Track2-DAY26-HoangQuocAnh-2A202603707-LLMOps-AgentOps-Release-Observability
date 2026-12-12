@@ -1,0 +1,7 @@
+﻿$ python src/run.py eval --label production
+v2.yaml [sha256:ef052d9e795be867] dataset ds-8698bc87ec
+  n=20 (chấm 20, coverage 100.0%) | score 88.3% [cat 90.0%, pri 90.0%, esc 85.0%] | json_valid 95.0% | tool_err 0.0% | p95 1118 ms | cost/item $0.000090
+  report: D:\AIThucChien\DAY26\K5-Track2-DAY26-HoangQuocAnh-2A202603707-LLMOps-AgentOps-Release-Observability\submission\reports\eval-v2-ef052d9e.json
+
+(exit code 0, 3.12 s)
+

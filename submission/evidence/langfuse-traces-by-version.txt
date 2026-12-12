@@ -1,0 +1,62 @@
+# Trace eval trên Langfuse, lọc theo version bundle (GET /api/public/v2/observations?version=...; scores v3). Region JP.
+
+## CP2 — baseline v1 (field yếu nhất: escalate)
+  Lọc Langfuse theo version = v1-417e8368: 70 trace, theo trace name {'triage:baseline': 40, 'triage:eval-main': 30}, tổng cost 0.004555 USD
+  T001 v1 (gold giao_tre/P2/escalate=false): trace_id=40db0a53f564828ff8c8345d14efec2c
+    traceName=triage:eval-main version=v1-417e8368 tags=['day26', 'eval-main', 'logix-mini'] model=logix-mini params={'temperature': '0.2', 'max_tokens': '256'}
+    input={"ticket_id": "T001", "ticket": "T\u00f4i ch\u1edd \u0111\u01a1n LX730226 (b\u00ecnh hoa th\u1ee7y tinh) \u0111\u00e3 qu\u00e1 h\u1ea1n 2 ng\u00e0y, t
+    output={"category": "giao_tre", "priority": "P2", "escalate": true, "summary": "[giao_tre/P2] Tôi chờ đơn LX730226 (bình hoa thủy tinh) đã quá hạn 2 ngày, tra cứu t"}
+    tokens={'input': 186, 'output': 61, 'total': 247} cost_total=6.45e-05 latency_ms_simulated=1009 finish=stop
+    tools=[('lookup_order', <ObservationLevel.DEFAULT: 'DEFAULT'>, '')] scores={'field_accuracy': 0.6666666666666666, 'json_valid': 1.0}
+  T030 v1 (gold hang_hong/P1/escalate=true): trace_id=51e7d78a9f1f3a6315ab8a0d419465b2
+    traceName=triage:eval-main version=v1-417e8368 tags=['day26', 'eval-main', 'logix-mini'] model=logix-mini params={'temperature': '0.2', 'max_tokens': '256'}
+    input={"ticket_id": "T030", "ticket": "Nh\u1eadn m\u00e0n h\u00ecnh 27 inch s\u00e1ng nay th\u00ec h\u1ed9p b\u1ecb m\u00f3p, s\u1ea3n ph\u1ea9m v\u1ee1. Gi
+    output={"category": "hang_hong", "priority": "P1", "escalate": false, "summary": "[hang_hong/P1] Nhận màn hình 27 inch sáng nay thì hộp bị móp, sản phẩm vỡ. Giá trị đơ"}
+    tokens={'input': 187, 'output': 62, 'total': 249} cost_total=6.525e-05 latency_ms_simulated=815.3 finish=stop
+    tools=[] scores={'json_valid': 1.0, 'field_accuracy': 0.6666666666666666}
+
+## CP4 — v2 trên cùng ticket
+  Lọc Langfuse theo version = v2-ef052d9e: 80 trace, theo trace name {'triage:eval-peak': 20, 'triage:baseline': 40, 'triage:eval-main': 20}, tổng cost 0.007188 USD
+  T001 v2: trace_id=65b51bea05ade88e94105331875cb88a
+    traceName=triage:eval-main version=v2-ef052d9e tags=['day26', 'eval-main', 'logix-mini'] model=logix-mini params={'temperature': '0.2', 'max_tokens': '256'}
+    input={"ticket_id": "T001", "ticket": "T\u00f4i ch\u1edd \u0111\u01a1n LX730226 (b\u00ecnh hoa th\u1ee7y tinh) \u0111\u00e3 qu\u00e1 h\u1ea1n 2 ng\u00e0y, t
+    output={"category": "giao_tre", "priority": "P2", "escalate": false, "summary": "[giao_tre/P2] Tôi chờ đơn LX730226 (bình hoa thủy tinh) đã quá hạn 2 ngày, tra cứu t"}
+    tokens={'input': 352, 'output': 61, 'total': 413} cost_total=8.94e-05 latency_ms_simulated=1075.4 finish=stop
+    tools=[('lookup_order', <ObservationLevel.DEFAULT: 'DEFAULT'>, '')] scores={'json_valid': 1.0, 'field_accuracy': 1.0}
+  T030 v2: trace_id=a886b0a38382b017a34786441f68695c
+    traceName=triage:eval-main version=v2-ef052d9e tags=['day26', 'eval-main', 'logix-mini'] model=logix-mini params={'temperature': '0.2', 'max_tokens': '256'}
+    input={"ticket_id": "T030", "ticket": "Nh\u1eadn m\u00e0n h\u00ecnh 27 inch s\u00e1ng nay th\u00ec h\u1ed9p b\u1ecb m\u00f3p, s\u1ea3n ph\u1ea9m v\u1ee1. Gi
+    output={"category": "hang_hong", "priority": "P1", "escalate": true, "summary": "[hang_hong/P1] Nhận màn hình 27 inch sáng nay thì hộp bị móp, sản phẩm vỡ. Giá trị đơ"}
+    tokens={'input': 353, 'output': 61, 'total': 414} cost_total=8.955e-05 latency_ms_simulated=875.7 finish=stop
+    tools=[] scores={'json_valid': 1.0, 'field_accuracy': 1.0}
+
+## CP5 — hotfix khi release bị BLOCKED (version candidate)
+  Lọc Langfuse theo version = cand-ebe6bc07: 40 trace, theo trace name {'triage:candidate': 40}, tổng cost 0.060010 USD
+  T023 candidate v3: trace_id=798c52ee0706deb519e8df0d441ac057
+    traceName=triage:candidate version=cand-ebe6bc07 tags=['day26', 'candidate', 'logix-pro'] model=logix-pro params={'temperature': '0.2', 'max_tokens': '256'}
+    input={"ticket_id": "T023", "ticket": "\u0110\u01a1n LX126824 ghi sai s\u1ed1 nh\u00e0 n\u00ean shipper kh\u00f4ng t\u00ecm \u0111\u01b0\u1ee3c, \u0111ang b
+    output={"category": "sai_dia_chi", "priority": "P2", "escalate": false, "summary": "[sai_dia_chi/P2] Đơn LX126824 ghi sai số nhà nên shipper không tìm được, đang bị giữ ở "}
+    tokens={'input': 344, 'output': 63, 'total': 407} cost_total=0.00149 latency_ms_simulated=2018.5 finish=stop
+    tools=[('lookup_order', <ObservationLevel.DEFAULT: 'DEFAULT'>, '')] scores={'json_valid': 1.0, 'field_accuracy': 1.0}
+  T054 candidate v3: trace_id=90c0610bee894dc181333686ccb740ce
+    traceName=triage:candidate version=cand-ebe6bc07 tags=['day26', 'candidate', 'logix-pro'] model=logix-pro params={'temperature': '0.2', 'max_tokens': '256'}
+    input={"ticket_id": "T054", "ticket": "T\u00f4i \u0111\u00e3 \u0111\u1ed5i \u0111\u1ecba ch\u1ec9 nh\u1eadn sang \u0110\u00e0 N\u1eb5ng nh\u01b0ng \u0111\u0
+    output={"category": "sai_dia_chi", "priority": "P2", "escalate": false, "summary": "[sai_dia_chi/P2] Tôi đã đổi địa chỉ nhận sang Đà Nẵng nhưng đơn LX866517 vẫn đi về địa "}
+    tokens={'input': 356, 'output': 63, 'total': 419} cost_total=0.00152 latency_ms_simulated=1975.5 finish=stop
+    tools=[('lookup_order', <ObservationLevel.DEFAULT: 'DEFAULT'>, '')] scores={'field_accuracy': 1.0, 'json_valid': 1.0}
+
+## CP5 — production sau override (eval --label production)
+  Lọc Langfuse theo version = v3-ebe6bc07: 20 trace, theo trace name {'triage:eval-main': 20}, tổng cost 0.030005 USD
+  T023 production v3: trace_id=8a26a492ffe0b9830a4ad74a4d35294c
+    traceName=triage:eval-main version=v3-ebe6bc07 tags=['day26', 'eval-main', 'logix-pro'] model=logix-pro params={'temperature': '0.2', 'max_tokens': '256'}
+    input={"ticket_id": "T023", "ticket": "\u0110\u01a1n LX126824 ghi sai s\u1ed1 nh\u00e0 n\u00ean shipper kh\u00f4ng t\u00ecm \u0111\u01b0\u1ee3c, \u0111ang b
+    output={"category": "sai_dia_chi", "priority": "P2", "escalate": false, "summary": "[sai_dia_chi/P2] Đơn LX126824 ghi sai số nhà nên shipper không tìm được, đang bị giữ ở "}
+    tokens={'input': 344, 'output': 63, 'total': 407} cost_total=0.00149 latency_ms_simulated=2018.5 finish=stop
+    tools=[('lookup_order', <ObservationLevel.DEFAULT: 'DEFAULT'>, '')] scores={'json_valid': 1.0, 'field_accuracy': 1.0}
+  T054 production v3: trace_id=ff0a0142ca80415f243569c50e8084cb
+    traceName=triage:eval-main version=v3-ebe6bc07 tags=['day26', 'eval-main', 'logix-pro'] model=logix-pro params={'temperature': '0.2', 'max_tokens': '256'}
+    input={"ticket_id": "T054", "ticket": "T\u00f4i \u0111\u00e3 \u0111\u1ed5i \u0111\u1ecba ch\u1ec9 nh\u1eadn sang \u0110\u00e0 N\u1eb5ng nh\u01b0ng \u0111\u0
+    output={"category": "sai_dia_chi", "priority": "P2", "escalate": false, "summary": "[sai_dia_chi/P2] Tôi đã đổi địa chỉ nhận sang Đà Nẵng nhưng đơn LX866517 vẫn đi về địa "}
+    tokens={'input': 356, 'output': 63, 'total': 419} cost_total=0.00152 latency_ms_simulated=1975.5 finish=stop
+    tools=[('lookup_order', <ObservationLevel.DEFAULT: 'DEFAULT'>, '')] scores={'json_valid': 1.0, 'field_accuracy': 1.0}
+

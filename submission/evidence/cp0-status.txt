@@ -1,0 +1,5 @@
+﻿$ python src/run.py status
+Chưa có production
+
+(exit code 0, 0.12 s)
+

@@ -1,0 +1,13 @@
+﻿# Thử sửa release/bundles/v1.yaml sau khi đăng ký: temperature 0.2 -> 0.25
+$ python src/run.py eval --label production --no-trace
+File release/bundles/v1.yaml đã bị sửa sau khi đăng ký: digest sha256:b9d040fae771cd5d khác sha256:417e8368e80dc27a trong registry. Version là bất biến — hoàn tác thay đổi và tạo bundle mới.
+
+(exit code 1, 0.11 s)
+
+# Đã hoàn tác v1.yaml (khôi phục nguyên bản), chạy lại status:
+$ python src/run.py status
+production -> v1 sha256:417e8368e80dc27a (release/bundles/v1.yaml)
+  v1 sha256:417e8368e80dc27a logix-mini release/bundles/v1.yaml | v1 baseline production <- production
+
+(exit code 0, 0.11 s)
+

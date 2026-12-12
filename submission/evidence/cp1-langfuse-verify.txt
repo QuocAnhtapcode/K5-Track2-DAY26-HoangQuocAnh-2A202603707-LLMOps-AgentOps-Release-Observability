@@ -1,0 +1,37 @@
+# Xác minh trace CP1 qua Langfuse API (GET /api/public/v2/observations + scores v3)
+
+Example 1 (run, span tool): trace_id=df1aa02891c53f1b91c949e5a16651ae
+  traceName=invocation [hello_app] tags=[] metadata.example=None
+    CHAIN      invocation [hello_app]
+    AGENT      agent_run [hello_agent]
+    GENERATION call_llm  tokens in=84 out=11
+    TOOL       say_hello
+    GENERATION call_llm  tokens in=116 out=7
+
+Example 2 hello-agent-request: trace_id=58975a3ea97b2736cf3b9ebaa7811b99
+  traceName=hello-agent-request tags=['google-adk', 'cookbook'] metadata.example=named-trace
+    CHAIN      invocation [hello_app]
+    AGENT      agent_run [hello_agent]
+    GENERATION call_llm  tokens in=84 out=11
+    TOOL       say_hello
+    GENERATION call_llm  tokens in=116 out=7
+
+Example 3 research-pipeline: trace_id=a29719e53c77e2a5b939bb905f520848
+  traceName=research-pipeline tags=['google-adk', 'multi-agent'] metadata.example=None
+    CHAIN      invocation [hello_app]
+    CHAIN      invoke_workflow research_pipeline
+    GENERATION call_llm  tokens in=30 out=42
+    AGENT      agent_run [researcher]
+    GENERATION call_llm  tokens in=103 out=36
+    AGENT      agent_run [writer]
+
+Example 4 adk-request + score: trace_id=6cf43762a831cc30248bd2dabaf79a56
+  traceName=adk-request tags=[] metadata.example=None
+    CHAIN      invocation [hello_app]
+    SPAN       adk-request
+    GENERATION call_llm  tokens in=84 out=11
+    AGENT      agent_run [hello_agent]
+    TOOL       say_hello
+    GENERATION call_llm  tokens in=116 out=7
+  SCORE user-feedback=1.0 NUMERIC comment='The answer was helpful.' subject={'kind': 'trace', 'id': '6cf43762a831cc30248bd2dabaf79a56'}
+

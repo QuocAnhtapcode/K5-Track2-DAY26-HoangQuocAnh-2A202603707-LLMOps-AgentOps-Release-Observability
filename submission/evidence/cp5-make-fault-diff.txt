@@ -1,0 +1,15 @@
+﻿$ python src/run.py make-fault
+Đã tạo release/bundles/v3-hotfix.yaml từ production v2.
+Commit message của đồng nghiệp: "Nâng model để tăng chất lượng phân loại"  ->  digest sha256:ebe6bc078e6edcd1
+
+(exit code 0, 0.12 s)
+
+$ python src/run.py diff --a release/bundles/v2.yaml --b release/bundles/v3-hotfix.yaml
+v2.yaml sha256:ef052d9e795be867  vs  v3-hotfix.yaml sha256:ebe6bc078e6edcd1
+Trường pinned khác nhau: ['model']
+  model:
+    - "logix-mini"
+    + "logix-pro"
+
+(exit code 0, 0.12 s)
+

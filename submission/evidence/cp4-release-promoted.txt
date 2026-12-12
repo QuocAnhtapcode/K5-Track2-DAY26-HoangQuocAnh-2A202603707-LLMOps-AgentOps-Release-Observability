@@ -1,0 +1,27 @@
+﻿$ python src/run.py release --candidate release/bundles/v2.yaml
+baseline : n=20 (chấm 20, coverage 100.0%) | score 71.7% [cat 85.0%, pri 80.0%, esc 50.0%] | json_valid 95.0% | tool_err 0.0% | p95 1052 ms | cost/item $0.000065
+candidate: n=20 (chấm 20, coverage 100.0%) | score 88.3% [cat 90.0%, pri 90.0%, esc 85.0%] | json_valid 95.0% | tool_err 0.0% | p95 1118 ms | cost/item $0.000090
+
+GATE (gate-v1): PASS
+  [OK ] json_valid_rate          0.9500 >= 0.95
+  [OK ] tool_error_rate          0.0000 <= 0.05
+  [OK ] score_drop              -0.1667 <= 0.02
+  [OK ] p95_latency_ratio        1.0631 <= 1.3
+  [OK ] cost_ratio               1.3846 <= 2.0
+
+=> PROMOTED | release rel-35814527a8 | candidate v2 | production hiện tại: v2
+   evidence: {'baseline': 'submission/reports/rel-35814527a8-baseline.json', 'candidate': 'submission/reports/rel-35814527a8-candidate.json', 'gate': 'submission/reports/rel-35814527a8-gate.json'}
+
+(exit code 0, 5.22 s)
+
+$ python src/run.py status
+production -> v2 sha256:ef052d9e795be867 (release/bundles/v2.yaml)
+  v1 sha256:417e8368e80dc27a logix-mini release/bundles/v1.yaml | v1 baseline production
+  v2 sha256:ef052d9e795be867 logix-mini release/bundles/v2.yaml | v2: thêm luật escalate (true khi và chỉ khi P1), luật P1/P2/P3 và ví dụ vào prompt để sửa escalate_acc 50% của v1; giữ model, params, tool schema <- production
+
+Audit gần nhất:
+  2026-12-12T10:56:20+00:00 rel-a5f60bc725 INCONCLUSIVE paused             v2 -> production v1
+  2026-12-12T10:56:25+00:00 rel-35814527a8 PASS         promoted           v2 -> production v2
+
+(exit code 0, 0.12 s)
+

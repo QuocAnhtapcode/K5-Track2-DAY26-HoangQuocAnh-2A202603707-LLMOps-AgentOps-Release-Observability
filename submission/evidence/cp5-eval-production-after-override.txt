@@ -1,0 +1,7 @@
+﻿$ python src/run.py eval --label production
+v3-hotfix.yaml [sha256:ebe6bc078e6edcd1] dataset ds-8698bc87ec
+  n=20 (chấm 20, coverage 100.0%) | score 93.3% [cat 95.0%, pri 90.0%, esc 95.0%] | json_valid 95.0% | tool_err 0.0% | p95 1976 ms | cost/item $0.001500
+  report: D:\AIThucChien\DAY26\K5-Track2-DAY26-HoangQuocAnh-2A202603707-LLMOps-AgentOps-Release-Observability\submission\reports\eval-v3-hotfix-ebe6bc07.json
+
+(exit code 0, 3.06 s)
+

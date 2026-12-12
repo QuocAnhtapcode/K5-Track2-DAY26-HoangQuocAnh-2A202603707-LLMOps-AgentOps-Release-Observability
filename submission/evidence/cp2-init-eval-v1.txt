@@ -1,0 +1,18 @@
+﻿$ python src/run.py init
+Đã đăng ký v1 (sha256:417e8368e80dc27a) và gắn nhãn production.
+
+(exit code 0, 1.55 s)
+
+$ python src/run.py status
+production -> v1 sha256:417e8368e80dc27a (release/bundles/v1.yaml)
+  v1 sha256:417e8368e80dc27a logix-mini release/bundles/v1.yaml | v1 baseline production <- production
+
+(exit code 0, 0.12 s)
+
+$ python src/run.py eval --label production
+v1.yaml [sha256:417e8368e80dc27a] dataset ds-8698bc87ec
+  n=20 (chấm 20, coverage 100.0%) | score 71.7% [cat 85.0%, pri 80.0%, esc 50.0%] | json_valid 95.0% | tool_err 0.0% | p95 1052 ms | cost/item $0.000065
+  report: D:\AIThucChien\DAY26\K5-Track2-DAY26-HoangQuocAnh-2A202603707-LLMOps-AgentOps-Release-Observability\submission\reports\eval-v1-417e8368.json
+
+(exit code 0, 3.02 s)
+

@@ -1,0 +1,20 @@
+$ python src/part1_adk_tracing.py      (2026-12-12 ~10:53–10:54 UTC, LLM = OpenAI gpt-4.1-mini qua LiteLLM)
+Langfuse client is authenticated and ready!
+
+=== Part 1: Google ADK + Langfuse ===
+LLM: OpenAI gpt-4.1-mini (qua LiteLLM)
+
+--- Example 1: Hello world agent with a tool call ---
+Hello Langfuse 👋
+
+--- Example 2: Named and filterable traces ---
+Hello Langfuse 👋
+
+--- Example 3: Multi-agent pipeline with Workflow ---
+[researcher] - Langfuse is a platform designed for monitoring, debugging, and optimizing large language model applications.
+- It provides tools for tracking prompts, responses, and application performance to improve the development of AI-powered solutions.
+[writer] Langfuse is a user-friendly platform that helps developers monitor, debug, and optimize large language model applications by tracking prompts, responses, and overall performance to enhance AI-powered solutions.
+
+--- Example 4: Score traces with user feedback ---
+Hello Langfuse 👋
+Scored trace_id: 6cf43762a831cc30248bd2dabaf79a56

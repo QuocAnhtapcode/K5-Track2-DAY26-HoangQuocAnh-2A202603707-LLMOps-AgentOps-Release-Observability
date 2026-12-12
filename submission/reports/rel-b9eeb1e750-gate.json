@@ -1,0 +1,48 @@
+{
+  "release_id": "rel-b9eeb1e750",
+  "baseline_run": "baseline-2e7a0262",
+  "candidate_run": "candidate-ab5a6435",
+  "decision": "FAIL",
+  "policy_version": "gate-v1",
+  "checks": [
+    {
+      "name": "json_valid_rate",
+      "value": 0.95,
+      "op": ">=",
+      "threshold": 0.95,
+      "ok": true
+    },
+    {
+      "name": "tool_error_rate",
+      "value": 0.0,
+      "op": "<=",
+      "threshold": 0.05,
+      "ok": true
+    },
+    {
+      "name": "score_drop",
+      "value": -0.04999999999999993,
+      "op": "<=",
+      "threshold": 0.02,
+      "ok": true
+    },
+    {
+      "name": "p95_latency_ratio",
+      "value": 1.7662047384890478,
+      "op": "<=",
+      "threshold": 1.3,
+      "ok": false
+    },
+    {
+      "name": "cost_ratio",
+      "value": 16.666666666666664,
+      "op": "<=",
+      "threshold": 2.0,
+      "ok": false
+    }
+  ],
+  "reasons": [
+    "p95_latency_ratio=1.7662 không đạt (<= 1.3)",
+    "cost_ratio=16.6667 không đạt (<= 2.0)"
+  ]
+}
