@@ -63,8 +63,60 @@ def decide_and_record(*, release_id: str, gate_result: dict, candidate, baseline
        stage = "production"; override = dict override (nếu có) hoặc None;
        production_version_after = version đang giữ nhãn production SAU khi xử lý xong.
     """
-    # TODO CP4: hoàn thành hàm này.
-    raise NotImplementedError("TODO CP4: decide_and_record")
+    decision = gate_result.get("decision")
+    if decision not in ("PASS", "FAIL", "INCONCLUSIVE"):
+        raise ValueError(f"Kết quả gate không hợp lệ: {decision!r}")
+
+    # Kiểm override TRƯỚC mọi tác động (register / dời nhãn / ghi audit): override sai thì dừng hẳn.
+    if override is not None:
+        if not isinstance(override, dict):
+            raise ValueError("override phải là dict {name, reason, ticket}")
+        allowed = policy.get("allowed_overrides") or []
+        if override.get("name") not in allowed:
+            raise ValueError(f"Override '{override.get('name')}' không nằm trong policy allowed_overrides {allowed}")
+        for key in ("reason", "ticket"):
+            value = override.get(key)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Override bắt buộc có '{key}' (chuỗi không rỗng) để lưu vết")
+        override = dict(override)
+
+    # Luật 1: luôn đăng ký candidate (version bất biến; cùng digest -> registry trả version cũ).
+    cand_entry = registry.register(candidate)
+
+    # Luật 2: chọn action.
+    if decision == "PASS":
+        action = "promoted"
+        registry.set_label(cand_entry["version"], "production", reason=f"gate PASS ({release_id})")
+    elif override is not None:
+        action = "override-promoted"
+        registry.set_label(cand_entry["version"], "production",
+                           reason=f"override {override['name']} khi gate {decision}: {override['reason']} "
+                                  f"({override['ticket']}, {release_id})")
+    elif decision == "FAIL":
+        action = "blocked"        # không đụng nhãn production
+    else:
+        action = "paused"         # INCONCLUSIVE: chờ đủ bằng chứng, không đụng production
+
+    # Luật 3: ghi đúng một bản ghi audit.
+    record = {
+        "release_id": release_id,
+        "timestamp": now(),
+        "actor": actor,
+        "stage": "production",
+        "decision": decision,
+        "action": action,
+        "candidate_version": cand_entry["version"],
+        "candidate_digest": candidate.digest,
+        "baseline_version": baseline_entry["version"],
+        "baseline_digest": baseline_entry["digest"],
+        "policy_version": policy["policy_version"],
+        "dataset_version": dataset_version,
+        "evidence": evidence,
+        "override": override,
+        "production_version_after": registry.by_label("production")["version"],
+    }
+    append_audit(audit_path, record)
+    return record
 
 
 # ---------------------------------------------------------------------------
