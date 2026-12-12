@@ -3,8 +3,11 @@
 Dựa trên Langfuse Cookbook "Observability for Google ADK":
 https://colab.research.google.com/github/langfuse/langfuse-docs/blob/main/cookbook/integration_google_adk.ipynb
 
-Chạy từ thư mục gốc repo (cần LANGFUSE_* và GOOGLE_API_KEY trong .env):
+Chạy từ thư mục gốc repo (cần LANGFUSE_* và một trong hai key LLM trong .env):
     python src/part1_adk_tracing.py
+
+LLM provider: có OPENAI_API_KEY -> dùng OpenAI (model OPENAI_MODEL, mặc định gpt-4.1-mini) qua LiteLLM
+(`pip install litellm`); không có -> dùng Gemini (GOOGLE_API_KEY, model GEMINI_MODEL) như đề gốc.
 
 Làm lần lượt TODO 2 -> TODO 7, chỉ sửa ở các dòng có dấu `<--`. TODO nào chưa làm, script dừng và báo tên TODO.
 """
@@ -18,7 +21,24 @@ from dotenv import load_dotenv
 from lab.config import student_id
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PLACEHOLDERS = {"", "...", "pk-lf-...", "sk-lf-..."}
+PLACEHOLDERS = {"", "...", "pk-lf-...", "sk-lf-...", "sk-..."}
+
+
+def use_openai() -> bool:
+    return os.environ.get("OPENAI_API_KEY", "").strip() not in PLACEHOLDERS
+
+
+def build_llm():
+    """Model cho các agent ADK: OpenAI qua LiteLLM nếu có OPENAI_API_KEY, ngược lại Gemini (chuỗi tên model)."""
+    if use_openai():
+        from google.adk.models.lite_llm import LiteLlm
+
+        name = os.environ.get("OPENAI_MODEL", "").strip() or "gpt-4.1-mini"
+        print(f"LLM: OpenAI {name} (qua LiteLLM)")
+        return LiteLlm(model=f"openai/{name}")
+    name = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash"
+    print(f"LLM: Gemini {name}")
+    return name
 
 
 def todo_missing(todo: str) -> None:
@@ -40,11 +60,11 @@ async def run_part1_google_adk(langfuse) -> None:
     from openinference.instrumentation.google_adk import GoogleADKInstrumentor
 
     print("\n=== Part 1: Google ADK + Langfuse ===")
-    gemini_model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+    llm_model = build_llm()
 
     # TODO 2 (Checkpoint 2): Kích hoạt OpenTelemetry instrumentation cho Google ADK
     # để tự động ghi nhận và gửi spans về Langfuse.
-    pass  # <-- Thay dòng này bằng lời gọi instrument() của GoogleADKInstrumentor
+    GoogleADKInstrumentor().instrument()  # <-- bật OTel instrumentation: mọi agent/LLM/tool call thành span
     if not GoogleADKInstrumentor().is_instrumented_by_opentelemetry:
         todo_missing("TODO 2")
 
@@ -52,9 +72,12 @@ async def run_part1_google_adk(langfuse) -> None:
     # bằng tool `say_hello`, và đăng ký tool đó vào `tools`.
     agent = Agent(
         name="hello_agent",
-        model=gemini_model,
-        instruction="",  # <-- Điền instruction yêu cầu agent gọi tool say_hello
-        tools=[],        # <-- Đăng ký tool say_hello vào danh sách này
+        model=llm_model,
+        instruction=(  # <-- instruction yêu cầu agent luôn gọi tool say_hello
+            "You are a friendly greeter. Whenever the user says anything, you MUST first call the "
+            "`say_hello` tool, then greet the user using exactly the greeting returned by that tool."
+        ),
+        tools=[say_hello],  # <-- đăng ký tool say_hello
     )
     if not agent.instruction or say_hello not in agent.tools:
         todo_missing("TODO 3")
@@ -85,9 +108,9 @@ async def run_part1_google_adk(langfuse) -> None:
 
     # TODO 4 (Checkpoint 3): Đặt tên trace, tags và metadata bằng `propagate_attributes(...)`
     # theo đúng giá trị trong CHECKPOINTS.md. Vòng lặp bên dưới đã dùng `runner.run_async()`.
-    trace_name = ""  # <-- Điền tên trace
-    tags = []        # <-- Điền tags
-    metadata = {}    # <-- Điền metadata
+    trace_name = "hello-agent-request"     # <-- tên trace
+    tags = ["google-adk", "cookbook"]      # <-- tags
+    metadata = {"example": "named-trace"}  # <-- metadata
     if not (trace_name and tags and metadata):
         todo_missing("TODO 4")
 
@@ -107,18 +130,18 @@ async def run_part1_google_adk(langfuse) -> None:
     # - Nối hai agent chạy tuần tự trong `Workflow(edges=...)`.
     researcher = Agent(
         name="researcher",
-        model=gemini_model,
+        model=llm_model,
         instruction="Gather two short facts about the topic. Reply in two bullet points.",
-        output_key="",  # <-- Điền key lưu kết quả vào session state
+        output_key="research_facts",  # <-- kết quả researcher được lưu vào session.state["research_facts"]
     )
     writer = Agent(
         name="writer",
-        model=gemini_model,
-        instruction="Write a single friendly sentence summarizing: ",  # <-- Bổ sung placeholder của key trên
+        model=llm_model,
+        instruction="Write a single friendly sentence summarizing: {research_facts}",  # <-- ADK thay placeholder bằng state
     )
     pipeline = Workflow(
         name="research_pipeline",
-        edges=[],  # <-- Nối pipeline: START -> researcher -> writer
+        edges=[("START", researcher, writer)],  # <-- chuỗi tuần tự: START -> researcher -> writer
     )
     if not researcher.output_key or f"{{{researcher.output_key}}}" not in writer.instruction or not pipeline.edges:
         todo_missing("TODO 5")
@@ -140,7 +163,7 @@ async def run_part1_google_adk(langfuse) -> None:
     print("\n--- Example 4: Score traces with user feedback ---")
     # TODO 6 (Checkpoint 5): Tạo trước một trace id bằng API của class `Langfuse`
     # để gắn trace thực thi agent với score ở TODO 7.
-    predefined_trace_id = None  # <-- Thay bằng trace id được tạo trước
+    predefined_trace_id = Langfuse.create_trace_id()  # <-- trace id W3C (32 hex) tạo trước, dùng cho span + score
     if predefined_trace_id is None:
         todo_missing("TODO 6")
 
@@ -164,7 +187,13 @@ async def run_part1_google_adk(langfuse) -> None:
     # TODO 7 (Checkpoint 5): Gửi score phản hồi người dùng bằng `langfuse.create_score(...)`
     # gắn đúng `predefined_trace_id`; tên, giá trị, kiểu và comment theo CHECKPOINTS.md.
     if final_response is not None:
-        pass  # <-- Thay dòng này bằng lời gọi langfuse.create_score(...)
+        langfuse.create_score(  # <-- score phản hồi người dùng gắn vào đúng trace `adk-request`
+            trace_id=predefined_trace_id,
+            name="user-feedback",
+            value=1,
+            data_type="NUMERIC",
+            comment="The answer was helpful.",
+        )
     print(f"Scored trace_id: {predefined_trace_id}")
 
 
@@ -172,8 +201,11 @@ def main() -> None:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
     load_dotenv(REPO_ROOT / ".env")
-    missing = [k for k in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_BASE_URL", "GOOGLE_API_KEY")
+    llm_key = "OPENAI_API_KEY" if use_openai() else "GOOGLE_API_KEY"   # cần ít nhất một key LLM
+    missing = [k for k in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_BASE_URL", llm_key)
                if os.environ.get(k, "").strip() in PLACEHOLDERS]
+    if llm_key == "GOOGLE_API_KEY" and missing and missing[-1] == "GOOGLE_API_KEY":
+        missing[-1] = "OPENAI_API_KEY hoặc GOOGLE_API_KEY"
     if missing:
         sys.exit(f"Thiếu biến môi trường: {', '.join(missing)} -> điền vào {REPO_ROOT / '.env'}")
 
