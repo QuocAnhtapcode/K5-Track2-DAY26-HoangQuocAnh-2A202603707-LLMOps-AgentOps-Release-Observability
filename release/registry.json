@@ -7,20 +7,59 @@
       "bundle_path": "release/bundles/v1.yaml",
       "model": "logix-mini",
       "commit_message": "v1 baseline production",
-      "created_at": "2026-12-12T15:42:12+00:00",
-      "langfuse_version": null
+      "created_at": "2026-12-12T10:56:01+00:00",
+      "langfuse_version": 1
+    },
+    {
+      "version": 2,
+      "digest": "sha256:ef052d9e795be867",
+      "bundle_path": "release/bundles/v2.yaml",
+      "model": "logix-mini",
+      "commit_message": "v2: thêm luật escalate (true khi và chỉ khi P1), luật P1/P2/P3 và ví dụ vào prompt để sửa escalate_acc 50% của v1; giữ model, params, tool schema",
+      "created_at": "2026-12-12T10:56:20+00:00",
+      "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:ebe6bc078e6edcd1",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-pro",
+      "commit_message": "Nâng model để tăng chất lượng phân loại",
+      "created_at": "2026-12-12T10:56:34+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
-    "production": 1
+    "production": 2
   },
   "label_history": [
     {
       "label": "production",
       "from": null,
       "to": 1,
-      "at": "2026-12-12T15:42:12+00:00",
+      "at": "2026-12-12T10:56:01+00:00",
       "reason": "bootstrap"
+    },
+    {
+      "label": "production",
+      "from": 1,
+      "to": 2,
+      "at": "2026-12-12T10:56:25+00:00",
+      "reason": "gate PASS (rel-35814527a8)"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T10:56:39+00:00",
+      "reason": "override emergency-promotion-v1 khi gate FAIL: Sales yêu cầu lên ngay trong tối nay dù gate FAIL (cost/latency); chấp nhận rủi ro tạm thời, theo dõi production (INC-2607, rel-4088dd1fd5)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T10:56:43+00:00",
+      "reason": "rollback: Hotfix v3 (model logix-pro) làm cost/item và p95 latency vượt policy; quay về v2 đã qua gate (INC-2607)"
     }
   ]
 }
